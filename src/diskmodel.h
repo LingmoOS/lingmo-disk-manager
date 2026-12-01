@@ -41,6 +41,10 @@ struct Disk
     std::string name;       // the volume label or device name
     std::string device;     // /dev/sdX1
     std::string icon;       // theme icon name
+    std::string idType;     // the filesystem UDisks2 names, such as "ext4"
+    std::string idUuid;     // the filesystem's UUID
+    std::string connectionBus; // the drive's bus: "nvme", "sata", "usb"
+    std::string owner;      // the user owning the mount point, typically "root"
     std::vector<std::string> mountPoints;
     std::vector<Mount> mounts;
     uint64_t size = 0;

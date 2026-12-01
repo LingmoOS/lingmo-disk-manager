@@ -18,51 +18,61 @@
 
 static std::vector<disk::Disk> mockDisks()
 {
+    // The internal drive, as the Finder's Disk Utility shows it: a 512 GB NVMe
+    // formatted ext4, holding the root filesystem.
     disk::Disk system;
     system.id = "/org/freedesktop/UDisks2/block_devices/nvme0n1p2";
-    system.name = "System Disk";
+    system.name = "Cutefish";
     system.device = "nvme0n1p2";
     system.icon = "drive-harddisk";
     system.system = true;
     system.filesystem = true;
-    system.size = 237400000000ULL;
+    system.idType = "ext4";
+    system.idUuid = "0b3f8d2a-5c41-4e77-9a1b-2f6d8c3e5a70";
+    system.connectionBus = "nvme";
+    system.owner = "root";
+    system.size = 549294104903ULL;
     disk::Mount sysMount;
     sysMount.path = "/";
-    sysMount.size = 237400000000ULL;
-    sysMount.used = 68400000000ULL;
+    sysMount.size = 549294104903ULL;
+    sysMount.used = 120688581017ULL;
+    sysMount.available = 391271520665ULL;
     system.mounts.push_back(sysMount);
     system.mountPoints.push_back("/");
 
-    disk::Disk data;
-    data.id = "/org/freedesktop/UDisks2/block_devices/sda1";
-    data.name = "Data Disk";
-    data.device = "sda1";
-    data.icon = "drive-harddisk";
-    data.filesystem = true;
-    data.size = 500000000000ULL;
-    disk::Mount dataMount;
-    dataMount.path = "/mnt/data";
-    dataMount.size = 500000000000ULL;
-    dataMount.used = 306000000000ULL;
-    data.mounts.push_back(dataMount);
-    data.mountPoints.push_back("/mnt/data");
+    // A loaded encrypted image, listed under Disk Images.
+    disk::Disk image;
+    image.id = "/org/freedesktop/UDisks2/block_devices/loop0";
+    image.name = "534.77 MB Encrypted";
+    image.device = "/dev/loop0";
+    image.icon = "drive-harddisk";
+    image.encrypted = true;
+    image.removable = true;
+    image.idType = "crypto_LUKS";
+    image.connectionBus = "usb";
+    image.size = 560718725ULL;
 
-    disk::Disk usb;
-    usb.id = "/org/freedesktop/UDisks2/block_devices/sdb1";
-    usb.name = "USB Drive";
-    usb.device = "sdb1";
-    usb.icon = "drive-removable-media";
-    usb.removable = true;
-    usb.filesystem = true;
-    usb.size = 16000000000ULL;
-    disk::Mount usbMount;
-    usbMount.path = "/media/usb";
-    usbMount.size = 16000000000ULL;
-    usbMount.used = 1970000000ULL;
-    usb.mounts.push_back(usbMount);
-    usb.mountPoints.push_back("/media/usb");
+    // A mounted disk image with a plain MBR layout.
+    disk::Disk mbr;
+    mbr.id = "/org/freedesktop/UDisks2/block_devices/loop1";
+    mbr.name = "MBRDISK";
+    mbr.device = "/dev/loop1";
+    mbr.icon = "drive-harddisk";
+    mbr.filesystem = true;
+    mbr.removable = true;
+    mbr.idType = "vfat";
+    mbr.idUuid = "1A2B-3C4D";
+    mbr.connectionBus = "usb";
+    mbr.size = 8388608000ULL;
+    disk::Mount mbrMount;
+    mbrMount.path = "/media/lingmo/MBRDISK";
+    mbrMount.size = 8388608000ULL;
+    mbrMount.used = 125829120ULL;
+    mbrMount.available = 8262778880ULL;
+    mbr.mounts.push_back(mbrMount);
+    mbr.mountPoints.push_back("/media/lingmo/MBRDISK");
 
-    return {system, data, usb};
+    return {system, image, mbr};
 }
 
 int main(int argc, char** argv)

@@ -6,8 +6,10 @@
 #include "lingmo/files/volume_manager.h"
 
 #include <fstream>
+#include <pwd.h>
 #include <sstream>
 #include <sys/statvfs.h>
+#include <sys/stat.h>
 
 namespace disk {
 
@@ -41,6 +43,24 @@ std::string unescape(std::string_view text)
         }
     }
     return out;
+}
+
+// The user who owns the first mount point, as the disk's "Owner" row shows it.
+// The root filesystem and the other system mounts belong to root; a user
+// mount belongs to whoever owns its directory.
+std::string ownerOf(const std::vector<Mount>& mounts)
+{
+    for (const Mount& mount : mounts) {
+        struct stat info;
+        if (::stat(mount.path.c_str(), &info) != 0)
+            continue;
+        if (info.st_uid == 0)
+            return "root";
+        if (const struct passwd* user = ::getpwuid(info.st_uid))
+            return user->pw_name;
+        return std::to_string(info.st_uid);
+    }
+    return {};
 }
 
 } // namespace
@@ -122,6 +142,9 @@ void DiskModel::rebuild()
         disk.name = volume.name;
         disk.device = volume.device;
         disk.icon = volume.icon;
+        disk.idType = volume.idType;
+        disk.idUuid = volume.idUuid;
+        disk.connectionBus = volume.connectionBus;
         disk.mountPoints = volume.mountPoints;
         disk.size = volume.size;
         disk.filesystem = volume.filesystem;
@@ -132,6 +155,7 @@ void DiskModel::rebuild()
         disk.ejectable = volume.ejectable;
         disk.canPowerOff = volume.canPowerOff;
         disk.mounts = readMounts(disk.mountPoints);
+        disk.owner = ownerOf(disk.mounts);
         m_disks.push_back(std::move(disk));
     }
     changed.emit();

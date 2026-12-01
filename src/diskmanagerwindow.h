@@ -24,7 +24,6 @@ class Button;
 class HeaderButton;
 class Menu;
 class ScrollView;
-class SidebarList;
 class WindowHeader;
 class AboutDialog;
 }
@@ -34,6 +33,8 @@ class VolumeManager;
 }
 
 namespace disk {
+
+class DiskSidebar;
 
 class DiskManagerWindow
 {
@@ -67,8 +68,9 @@ private:
 
     std::unique_ptr<Lingmo::ui::Window> m_window;
     Lingmo::ui::View* m_root = nullptr;
-    Lingmo::ui::SidebarList* m_sidebar = nullptr;
+    DiskSidebar* m_sidebar = nullptr;
     Lingmo::ui::Label* m_appTitle = nullptr;
+    Lingmo::ui::Label* m_pageTitle = nullptr;
     Lingmo::ui::WindowHeader* m_header = nullptr;
     Lingmo::ui::HeaderButton* m_menuButton = nullptr;
 
