@@ -383,7 +383,7 @@ protected:
         m_header->setGeometry({0, 0, rect.width, kHeaderHeight});
         if (Lingmo::ui::Window* surface = window())
             surface->setBackgroundBlur(rect, Lingmo::ui::Theme::current().windowRadius);
-        m_owner.layoutContent({0, kHeaderHeight, rect.width, std::max(0.0, rect.height - kHeaderHeight)});
+        m_owner.layoutContent({0, 0, rect.width, rect.height});
     }
 
     void paint(Lingmo::ui::Painter& painter) override
@@ -391,14 +391,12 @@ protected:
         const Lingmo::ui::RectF rect = localRect();
         const Lingmo::ui::Theme& theme = Lingmo::ui::Theme::current();
         const double side = std::min(kSidebarWidth, rect.width);
-        // macOS 27: a flat light sidebar and a near-white content plane, with
-        // a hairline between them. No glass on the content plane.
-        painter.fillRect({side, kHeaderHeight, rect.width - side, std::max(0.0, rect.height - kHeaderHeight)},
-                         theme.background);
-        painter.fillRect({0, kHeaderHeight, side, std::max(0.0, rect.height - kHeaderHeight)},
-                         theme.secondBackground);
-        painter.fillRect({side, kHeaderHeight, 1, std::max(0.0, rect.height - kHeaderHeight)},
-                         theme.text.withAlpha(0.08));
+        // Left sidebar + right content plane, both full-height so the
+        // translucent header overlays them instead of becoming a separate
+        // band. macOS 27: flat light sidebar, near-white content, a hairline.
+        painter.fillRect({side, 0, rect.width - side, rect.height}, theme.background);
+        painter.fillRect({0, 0, side, rect.height}, theme.secondBackground);
+        painter.fillRect({side, 0, 1, rect.height}, theme.text.withAlpha(0.08));
     }
 
 private:
@@ -582,10 +580,12 @@ void DiskManagerWindow::showMenu()
 
 void DiskManagerWindow::layoutContent(const Lingmo::ui::RectF& area)
 {
-    const double top = area.y;
-    m_sidebar->setGeometry({0, top, kSidebarWidth, area.height});
-    m_appTitle->setGeometry({20, top, kSidebarWidth - 40, kHeaderHeight});
-    m_detail->setGeometry({kSidebarWidth, top, std::max(0.0, area.width - kSidebarWidth), area.height});
+    // The app title sits at the top of the sidebar, inside the header band;
+    // the list and the detail content begin below the translucent header.
+    m_appTitle->setGeometry({20, 0, kSidebarWidth - 40, kHeaderHeight});
+    m_sidebar->setGeometry({0, kHeaderHeight, kSidebarWidth, std::max(0.0, area.height - kHeaderHeight)});
+    m_detail->setGeometry({kSidebarWidth, kHeaderHeight, std::max(0.0, area.width - kSidebarWidth),
+                           std::max(0.0, area.height - kHeaderHeight)});
 }
 
 } // namespace disk
