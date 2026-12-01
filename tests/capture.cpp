@@ -22,7 +22,7 @@ static std::vector<disk::Disk> mockDisks()
     // formatted ext4, holding the root filesystem.
     disk::Disk system;
     system.id = "/org/freedesktop/UDisks2/block_devices/nvme0n1p2";
-    system.name = "Cutefish";
+    system.name = "Lingmo";
     system.device = "nvme0n1p2";
     system.icon = "drive-harddisk";
     system.system = true;
